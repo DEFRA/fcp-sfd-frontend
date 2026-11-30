@@ -45,6 +45,7 @@
                 },
                 id: "first",
                 name: "first",
+                autocomplete: "given-name",
                 value: name.first,
                 errorMessage: errors.first and {
                   text: errors.first.text
@@ -57,6 +58,7 @@
                 },
                 id: "middle",
                 name: "middle",
+                autocomplete: "additional-name",
                 value: name.middle,
                 errorMessage: errors.middle and {
                   text: errors.middle.text
@@ -69,6 +71,7 @@
                 },
                 id: "last",
                 name: "last",
+                autocomplete: "family-name",
                 value: name.last,
                 errorMessage: errors.last and {
                   text: errors.last.text
@@ -141,6 +144,7 @@
                 classes: "govuk-!-width-two-thirds",
                 id: "county",
                 name: "county",
+                autocomplete: "address-level1",
                 value: address.county,
                 errorMessage: errors.county and {
                   text: errors.county.text
@@ -223,6 +227,9 @@
                   classes: "govuk-visually-hidden"
                 },
                 name: "personalEmail",
+                type: "email",
+                autocomplete: "email",
+                spellcheck: false,
                 value: personalEmail,
                 errorMessage: errors.personalEmail and {
                   text: errors.personalEmail.text
@@ -248,12 +255,14 @@
                     {% set yearErrorClass = " govuk-input--error" %}
                   {% endif %}
                 {% endif %}
-              <h2 class="govuk-heading-m">Date of birth</h2>
               {{ govukDateInput({
-                label: {
-                  text: "Date of birth"
-                },
                 id: "dob",
+                fieldset: {
+                  legend: {
+                    html: '<h2 class="govuk-fieldset__heading">Date of birth</h2>',
+                    classes: "govuk-fieldset__legend--m"
+                  }
+                },
                 errorMessage: dateError and {
                   text: dateError.text
                 },
@@ -265,18 +274,21 @@
                     classes: "govuk-input--width-2 " + dayErrorClass,
                     name: "day",
                     value: dateOfBirth.day,
+                    autocomplete: "bday-day",
                     id: 'day'
                   },
                   {
                     classes: "govuk-input--width-2 " + monthErrorClass,
                     name: "month",
                     value: dateOfBirth.month,
+                    autocomplete: "bday-month",
                     id: 'month'
                   },
                   {
                     classes: "govuk-input--width-4 " + yearErrorClass,
                     name: "year",
                     value: dateOfBirth.year,
+                    autocomplete: "bday-year",
                     id: 'year'
                   }
                 ]

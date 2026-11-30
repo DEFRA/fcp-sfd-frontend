@@ -7,6 +7,8 @@ import { personalEmailChangePresenter } from '../../presenters/personal/personal
 import { setSessionData } from '../../utils/session/set-session-data.js'
 import { checkPersonalFieldAccessibleGuard } from '../pre-handlers.js'
 
+const PERSONAL_EMAIL_CHANGE_VIEW = 'personal/personal-email-change'
+
 const getPersonalEmailChange = {
   method: 'GET',
   path: '/account-email-change',
@@ -18,7 +20,7 @@ const getPersonalEmailChange = {
     const personalDetails = await fetchPersonalChangeService(yar, auth.credentials, 'changePersonalEmail')
     const pageData = personalEmailChangePresenter(personalDetails)
 
-    return h.view('personal/personal-email-change', pageData)
+    return h.view(PERSONAL_EMAIL_CHANGE_VIEW, pageData)
   }
 }
 
@@ -34,7 +36,7 @@ const postPersonalEmailChange = {
         const { yar, auth, payload } = request
         const pageData = await personalEmailChangeErrorService(yar, auth.credentials, payload.personalEmail, err.details)
 
-        return h.view('personal/personal-email-change', pageData).code(constants.statusCodes.BAD_REQUEST).takeover()
+        return h.view(PERSONAL_EMAIL_CHANGE_VIEW, pageData).code(constants.statusCodes.BAD_REQUEST).takeover()
       }
     },
     handler: async (request, h) => {
@@ -45,7 +47,7 @@ const postPersonalEmailChange = {
       if (emailCheck.error) {
         const pageData = await personalEmailChangeErrorService(yar, auth.credentials, payload.personalEmail, emailCheck.error)
 
-        return h.view('personal/personal-email-change', pageData).code(constants.statusCodes.BAD_REQUEST).takeover()
+        return h.view(PERSONAL_EMAIL_CHANGE_VIEW, pageData).code(constants.statusCodes.BAD_REQUEST).takeover()
       }
 
       setSessionData(yar, 'personalDetailsUpdate', 'changePersonalEmail', payload.personalEmail)

@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import webpack from 'webpack'
 import CopyPlugin from 'copy-webpack-plugin'
 import { CleanWebpackPlugin } from 'clean-webpack-plugin'
 import TerserPlugin from 'terser-webpack-plugin'
@@ -22,6 +23,10 @@ export default {
   entry: {
     application: {
       import: ['./javascripts/application.js', './stylesheets/application.scss']
+    },
+    // Loaded only on the view land page so the map library isn't sent to every page
+    'view-land': {
+      import: ['./javascripts/view-land.js', '@defra/interactive-map/css']
     }
   },
   experiments: {
@@ -91,6 +96,16 @@ export default {
         ]
       },
       {
+        test: /\.css$/,
+        type: ruleTypeAssetResource,
+        generator: {
+          filename:
+            NODE_ENV === 'production'
+              ? 'stylesheets/interactive-map.[contenthash:7].min.css'
+              : 'stylesheets/interactive-map.css'
+        }
+      },
+      {
         test: /\.(png|svg|jpe?g|gif)$/,
         type: ruleTypeAssetResource,
         generator: {
@@ -143,6 +158,8 @@ export default {
   },
   plugins: [
     new CleanWebpackPlugin(),
+    // The map library can use other map engines, we only use MapLibre
+    new webpack.IgnorePlugin({ resourceRegExp: /^(ol|proj4|@arcgis\/core)(\/|$)/ }),
     new WebpackAssetsManifest(),
     new CopyPlugin({
       patterns: [

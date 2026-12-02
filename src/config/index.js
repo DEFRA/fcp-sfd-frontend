@@ -6,6 +6,7 @@ import { defraIdConfig } from './defra-id.js'
 import { dalConfig } from './dal.js'
 import { featureToggleConfig } from './feature-toggle.js'
 import { osPlacesConfig } from './os-places.js'
+import { osMapsConfig } from './os-maps.js'
 import { allowListsConfig } from './allow-lists.js'
 import { servicesConfig } from './services.js'
 import { cookieConfig } from './cookie.js'
@@ -19,6 +20,7 @@ const config = convict({
   ...defraIdConfig,
   ...dalConfig,
   ...osPlacesConfig,
+  ...osMapsConfig,
   ...featureToggleConfig,
   ...allowListsConfig,
   ...servicesConfig,

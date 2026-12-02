@@ -1,10 +1,10 @@
 {% extends "govuk/template.njk" %}
 
 {% from "govuk/components/breadcrumbs/macro.njk" import govukBreadcrumbs %}
+{% from "govuk/components/generic-header/macro.njk" import govukGenericHeader %}
 {% from "govuk/components/service-navigation/macro.njk" import govukServiceNavigation %}
 
 {% from "common/heading/macro.njk" import appHeading %}
-{% from "common/header/macro.njk" import appHeader %}
 {% from "common/footer/macro.njk" import appFooter %}
 {% set mainClasses = "app-main-wrapper" %}
 
@@ -36,15 +36,15 @@
 {% endblock %}
 
 {% block header %}
-  <div class="govuk-header">
-    <div class="govuk-header__container govuk-width-container">
-      <div class="govuk-header__logo">
-        <a href="https://www.gov.uk/government/organisations/department-for-environment-food-rural-affairs" class="govuk-header__homepage-link">
-          <img src="{{ getAssetPath('assets/images/brand.png') }}" alt="Department for Environment, Food and Rural Affairs" class="govuk-header__logotype" height="30">
-        </a>
-      </div>
-    </div>
-  </div>
+  {% set logoContent %}
+    <img src="{{ getAssetPath('assets/images/brand.png') }}" alt="Department for Environment, Food and Rural Affairs" class="app-generic-header__logotype" width="490" height="30">
+  {% endset %}
+
+  {{ govukGenericHeader({
+    url: "https://www.gov.uk/government/organisations/department-for-environment-food-rural-affairs",
+    logoHtml: logoContent,
+    classes: "app-generic-header--brand"
+  }) }}
 
   {{ govukServiceNavigation({
     serviceName: serviceName,

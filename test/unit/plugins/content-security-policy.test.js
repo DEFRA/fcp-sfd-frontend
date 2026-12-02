@@ -40,10 +40,9 @@ describe('contentSecurityPolicy', () => {
     expect(csp.options.workerSrc).toEqual(['self'])
   })
 
-  test('should restrict the connect src to self, map tiles and Google Analytics', () => {
+  test('should restrict the connect src to self and Google Analytics', () => {
     expect(csp.options.connectSrc).toEqual([
       'self',
-      'https://tiles.openfreemap.org',
       'https://*.google-analytics.com',
       'https://*.analytics.google.com',
       'https://*.googletagmanager.com'

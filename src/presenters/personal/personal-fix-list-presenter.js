@@ -13,6 +13,8 @@ const personalFixListPresenter = (data, payload, errors = null) => {
     ? presenters.sortErrorsBySectionOrder(errors, data.orderedSectionsToFix, PERSONAL_SECTION_FIELD_ORDER)
     : null
 
+  const showEmailInUseHelp = errors?.personalEmail?.text === constants.errorMessages.PERSONAL_EMAIL_ALREADY_REGISTERED
+
   return {
     userName: data.userName ?? null,
     backLink: { href: `/personal-fix?source=${data.source}` },
@@ -29,7 +31,8 @@ const personalFixListPresenter = (data, payload, errors = null) => {
     personalMobile: presenters.formatNumber(payload?.personalMobile, data.changePersonalPhoneNumbers?.personalMobile, data.mobile),
     personalEmail: payload?.personalEmail ?? data.changePersonalEmail?.personalEmail ?? data.email,
     address: formatAddress(payload, data.changePersonalAddress),
-    errors: sortedErrors
+    errors: sortedErrors,
+    showEmailInUseHelp
   }
 }
 

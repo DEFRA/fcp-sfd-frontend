@@ -1,6 +1,9 @@
 // Test framework dependencies
 import { describe, test, expect, beforeEach } from 'vitest'
 
+// Test helpers
+import { constants } from '@defra/fcp-sfd-frontend-engine'
+
 // Thing under test
 import { personalFixListPresenter } from '../../../../src/presenters/personal/personal-fix-list-presenter.js'
 
@@ -54,7 +57,8 @@ describe('personalFixListPresenter', () => {
         personalMobile: '07123456789',
         personalEmail: 'test@test.com',
         address: null,
-        errors: null
+        errors: null,
+        showEmailInUseHelp: false
       })
     })
   })
@@ -235,6 +239,24 @@ describe('personalFixListPresenter', () => {
         { field: 'postcode', message: 'Enter a postcode' },
         { field: 'personalEmail', message: 'Enter an email address' }
       ])
+    })
+  })
+
+  describe('the "showEmailInUseHelp" property', () => {
+    test('it is true when the email is already registered', () => {
+      const errors = { personalEmail: { text: constants.errorMessages.PERSONAL_EMAIL_ALREADY_REGISTERED } }
+
+      const result = personalFixListPresenter(data, payload, errors)
+
+      expect(result.showEmailInUseHelp).toBe(true)
+    })
+
+    test('it is false when the email has a different error', () => {
+      const errors = { personalEmail: { text: 'Enter an email address' } }
+
+      const result = personalFixListPresenter(data, payload, errors)
+
+      expect(result.showEmailInUseHelp).toBe(false)
     })
   })
 })

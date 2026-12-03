@@ -41,16 +41,18 @@
           }) }}
         </div>
 
-        {% set emailInUseHelpHtml %}
-          <p class="govuk-body">You cannot use an email address that is already linked to another account.</p>
-          <p class="govuk-body">If you do not have another email address, contact the Rural Payments Agency to update your details.</p>
-          {% include 'common/contact/contact-phone.njk' %}
-        {% endset %}
+        {% if showEmailInUseHelp %}
+          {% set emailInUseHelpHtml %}
+            <p class="govuk-body">You cannot use an email address that is already linked to another account.</p>
+            <p class="govuk-body">If you do not have another email address, contact the Rural Payments Agency to update your details.</p>
+            {% include 'common/contact/contact-phone.njk' %}
+          {% endset %}
 
-        {{ govukDetails({
-          summaryText: "I do not have another email address",
-          html: emailInUseHelpHtml
-        }) }}
+          {{ govukDetails({
+            summaryText: "I do not have another email address",
+            html: emailInUseHelpHtml
+          }) }}
+        {% endif %}
 
         {{ govukButton({ text: "Continue", preventDoubleClick: true }) }}
       </form>

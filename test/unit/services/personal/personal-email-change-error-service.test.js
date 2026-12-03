@@ -3,6 +3,7 @@ import { describe, test, expect, beforeEach, vi } from 'vitest'
 
 // Mocks
 vi.mock('@defra/fcp-sfd-frontend-engine', () => ({
+  constants: { errorMessages: { PERSONAL_EMAIL_ALREADY_REGISTERED: 'This email address is already in use' } },
   utils: { formatValidationErrors: vi.fn() }
 }))
 
@@ -11,7 +12,7 @@ vi.mock('../../../../src/services/personal/fetch-personal-change-service.js', ()
 }))
 
 // Test helpers
-import { utils } from '@defra/fcp-sfd-frontend-engine'
+import { constants, utils } from '@defra/fcp-sfd-frontend-engine'
 import { fetchPersonalChangeService } from '../../../../src/services/personal/fetch-personal-change-service.js'
 
 // Things under test
@@ -65,8 +66,24 @@ describe('personalEmailChangeErrorService', () => {
         personalEmail: 'new-email@test.com',
         errors: {
           personalEmail: { text: 'An error occurred' }
-        }
+        },
+        showEmailInUseHelp: false
       })
+    })
+  })
+
+  describe('when the error is that the email is already registered', () => {
+    beforeEach(() => {
+      const message = constants.errorMessages.PERSONAL_EMAIL_ALREADY_REGISTERED
+
+      error = [{ path: ['personalEmail'], message }]
+      utils.formatValidationErrors.mockReturnValue({ personalEmail: { text: message } })
+    })
+
+    test('it shows the email in use help', async () => {
+      const result = await personalEmailChangeErrorService(yar, credentials, personalEmail, error)
+
+      expect(result.showEmailInUseHelp).toBe(true)
     })
   })
 

@@ -9,10 +9,12 @@
  * Normally Joi's `failAction` only handles validation errors, however duplicate email errors are treated similarly,
  * so this service allows rendering the same page with appropriate errors.
  *
+ * `showEmailInUseHelp` is only true for the duplicate email error, so the page can show extra help for that error.
+ *
  * @module personalEmailChangeErrorService
  */
 
-import { utils } from '@defra/fcp-sfd-frontend-engine'
+import { constants, utils } from '@defra/fcp-sfd-frontend-engine'
 
 import { fetchPersonalChangeService } from './fetch-personal-change-service.js'
 import { personalEmailChangePresenter } from '../../presenters/personal/personal-email-change-presenter.js'
@@ -21,10 +23,12 @@ const personalEmailChangeErrorService = async (yar, credentials, personalEmail, 
   const errors = utils.formatValidationErrors(error)
   const personalDetails = await fetchPersonalChangeService(yar, credentials, 'changePersonalEmail')
   const pageData = personalEmailChangePresenter(personalDetails, personalEmail)
+  const showEmailInUseHelp = errors.personalEmail?.text === constants.errorMessages.PERSONAL_EMAIL_ALREADY_REGISTERED
 
   return {
     ...pageData,
-    errors
+    errors,
+    showEmailInUseHelp
   }
 }
 

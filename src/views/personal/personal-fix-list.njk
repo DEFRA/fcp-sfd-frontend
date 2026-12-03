@@ -4,6 +4,7 @@
 {% from "common/navigation/back-sign-out-link.njk" import appBackSignOutLink with context %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
 {% from "govuk/components/date-input/macro.njk" import govukDateInput %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% from "common/sub-header/macro.njk" import subHeader %}
 
@@ -235,6 +236,22 @@
                   text: errors.personalEmail.text
                 }
               }) }}
+
+              {% if showEmailAlreadyRegisteredHelp %}
+                {% set emailAlreadyRegisteredHelpHtml %}
+                  <p class="govuk-body">You cannot use an email address that is already linked to another account.</p>
+                  <p class="govuk-body">If you do not have another email address, contact the Rural Payments Agency to update your details.</p>
+                  <p class="govuk-body">Telephone: 03000 200 301</p>
+                  <p class="govuk-body">Monday to Friday, 8.30am to 5pm (except bank holidays)</p>
+                  <p class="govuk-body">
+                    <a class="govuk-link govuk-link--no-visited-state" href="http://www.gov.uk/call-charges" rel="noreferrer noopener" target="_blank">Find out about call charges (opens in new tab)</a>.</p>
+                {% endset %}
+
+                {{ govukDetails({
+                  summaryText: "I do not have another email address",
+                  html: emailAlreadyRegisteredHelpHtml
+                }) }}
+              {% endif %}
             {% endif %}
 
               {% if section === 'dob' %}

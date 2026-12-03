@@ -70,7 +70,7 @@ describe('personalEmailChangeErrorService', () => {
         errors: {
           personalEmail: { text: 'An error occurred' }
         },
-        showEmailInUseHelp: false
+        showEmailAlreadyRegisteredHelp: false
       })
     })
   })

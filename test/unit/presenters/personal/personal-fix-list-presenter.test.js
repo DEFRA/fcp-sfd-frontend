@@ -58,7 +58,7 @@ describe('personalFixListPresenter', () => {
         personalEmail: 'test@test.com',
         address: null,
         errors: null,
-        showEmailInUseHelp: false
+        showEmailAlreadyRegisteredHelp: false
       })
     })
   })
@@ -242,13 +242,13 @@ describe('personalFixListPresenter', () => {
     })
   })
 
-  describe('the "showEmailInUseHelp" property', () => {
+  describe('the "showEmailAlreadyRegisteredHelp" property', () => {
     test('it is true when the email is already registered', () => {
       const errors = { personalEmail: { text: constants.errorMessages.PERSONAL_EMAIL_ALREADY_REGISTERED } }
 
       const result = personalFixListPresenter(data, payload, errors)
 
-      expect(result.showEmailInUseHelp).toBe(true)
+      expect(result.showEmailAlreadyRegisteredHelp).toBe(true)
     })
 
     test('it is false when the email has a different error', () => {
@@ -256,7 +256,7 @@ describe('personalFixListPresenter', () => {
 
       const result = personalFixListPresenter(data, payload, errors)
 
-      expect(result.showEmailInUseHelp).toBe(false)
+      expect(result.showEmailAlreadyRegisteredHelp).toBe(false)
     })
   })
 })

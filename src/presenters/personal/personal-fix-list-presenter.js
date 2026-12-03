@@ -13,7 +13,7 @@ const personalFixListPresenter = (data, payload, errors = null) => {
     ? presenters.sortErrorsBySectionOrder(errors, data.orderedSectionsToFix, PERSONAL_SECTION_FIELD_ORDER)
     : null
 
-  const showEmailInUseHelp = errors?.personalEmail?.text === constants.errorMessages.PERSONAL_EMAIL_ALREADY_REGISTERED
+  const showEmailAlreadyRegisteredHelp = errors?.personalEmail?.text === constants.errorMessages.PERSONAL_EMAIL_ALREADY_REGISTERED
 
   return {
     userName: data.userName ?? null,
@@ -32,7 +32,7 @@ const personalFixListPresenter = (data, payload, errors = null) => {
     personalEmail: payload?.personalEmail ?? data.changePersonalEmail?.personalEmail ?? data.email,
     address: formatAddress(payload, data.changePersonalAddress),
     errors: sortedErrors,
-    showEmailInUseHelp
+    showEmailAlreadyRegisteredHelp
   }
 }
 

@@ -32,7 +32,7 @@ describe('personalEmailChangePresenter', () => {
         metaDescription: 'Update the email address for your personal account.',
         userName: 'Alfred Waldron',
         personalEmail: 'test@test.com',
-        showEmailInUseHelp: false
+        showEmailAlreadyRegisteredHelp: false
       })
     })
   })
@@ -77,7 +77,7 @@ describe('personalEmailChangePresenter', () => {
     })
   })
 
-  describe('the "showEmailInUseHelp" property', () => {
+  describe('the "showEmailAlreadyRegisteredHelp" property', () => {
     test('it is true when the email is already registered', () => {
       const errors = {
         personalEmail: {
@@ -87,7 +87,7 @@ describe('personalEmailChangePresenter', () => {
 
       const result = personalEmailChangePresenter(data, payload, errors)
 
-      expect(result.showEmailInUseHelp).toBe(true)
+      expect(result.showEmailAlreadyRegisteredHelp).toBe(true)
     })
 
     test('it is false when the email has a different error', () => {
@@ -95,7 +95,7 @@ describe('personalEmailChangePresenter', () => {
 
       const result = personalEmailChangePresenter(data, payload, errors)
 
-      expect(result.showEmailInUseHelp).toBe(false)
+      expect(result.showEmailAlreadyRegisteredHelp).toBe(false)
     })
   })
 })

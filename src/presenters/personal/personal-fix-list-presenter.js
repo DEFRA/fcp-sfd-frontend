@@ -7,12 +7,6 @@ import { presenters, constants } from '@defra/fcp-sfd-frontend-engine'
 
 const personalFixListPresenter = (data, payload, errors = null) => {
   const { day, month, year } = formatDateOfBirth(data, payload)
-  const { PERSONAL_SECTION_FIELD_ORDER } = constants.interrupterJourney
-
-  const sortedErrors = errors
-    ? presenters.sortErrorsBySectionOrder(errors, data.orderedSectionsToFix, PERSONAL_SECTION_FIELD_ORDER)
-    : null
-
   const showEmailAlreadyRegisteredHelp = errors?.personalEmail?.text === constants.errorMessages.PERSONAL_EMAIL_ALREADY_REGISTERED
 
   return {
@@ -31,7 +25,7 @@ const personalFixListPresenter = (data, payload, errors = null) => {
     personalMobile: presenters.formatNumber(payload?.personalMobile, data.changePersonalPhoneNumbers?.personalMobile, data.mobile),
     personalEmail: payload?.personalEmail ?? data.changePersonalEmail?.personalEmail ?? data.email,
     address: formatAddress(payload, data.changePersonalAddress),
-    errors: sortedErrors,
+    errors: orderErrors(errors, data.orderedSectionsToFix),
     showEmailAlreadyRegisteredHelp
   }
 }
@@ -101,6 +95,28 @@ const formatDateOfBirth = (data, payload) => {
     month: data.changePersonalDob?.month ?? data.dateOfBirth.month?.toString() ?? '',
     year: data.changePersonalDob?.year ?? data.dateOfBirth.year?.toString() ?? ''
   }
+}
+
+/**
+ * Puts the errors in the same order as the sections and fields on the page.
+ *
+ * Returns an object keyed by field, because the template looks up each field's error
+ * and builds the error summary from the object's key order.
+ */
+const orderErrors = (errors, orderedSectionsToFix) => {
+  if (!errors) {
+    return null
+  }
+
+  const { PERSONAL_SECTION_FIELD_ORDER } = constants.interrupterJourney
+  const sortedErrors = presenters.sortErrorsBySectionOrder(errors, orderedSectionsToFix, PERSONAL_SECTION_FIELD_ORDER)
+  const orderedErrors = {}
+
+  for (const error of sortedErrors) {
+    orderedErrors[error.field] = { text: error.text }
+  }
+
+  return orderedErrors
 }
 
 export {

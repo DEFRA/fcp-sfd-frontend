@@ -223,22 +223,34 @@ describe('personalFixListPresenter', () => {
 
     beforeEach(() => {
       errors = {
-        first: { message: 'Enter your first name' },
-        year: { message: 'Enter a valid year' },
-        postcode: { message: 'Enter a postcode' },
-        personalEmail: { message: 'Enter an email address' }
+        personalEmail: { text: 'Enter an email address' },
+        postcode: { text: 'Enter a postcode' },
+        year: { text: 'Enter a valid year' },
+        first: { text: 'Enter your first name' }
       }
     })
 
-    test('it sorts errors by section and field order', () => {
+    test('it orders the errors by section and field order', () => {
       const result = personalFixListPresenter(data, payload, errors)
 
-      expect(result.errors).toEqual([
-        { field: 'first', message: 'Enter your first name' },
-        { field: 'year', message: 'Enter a valid year' },
-        { field: 'postcode', message: 'Enter a postcode' },
-        { field: 'personalEmail', message: 'Enter an email address' }
+      expect(Object.entries(result.errors)).toEqual([
+        ['first', { text: 'Enter your first name' }],
+        ['year', { text: 'Enter a valid year' }],
+        ['postcode', { text: 'Enter a postcode' }],
+        ['personalEmail', { text: 'Enter an email address' }]
       ])
+    })
+
+    describe('when the email section comes first on the page', () => {
+      beforeEach(() => {
+        data.orderedSectionsToFix = ['email', 'name', 'dob', 'address', 'phone']
+      })
+
+      test('it puts the email error first', () => {
+        const result = personalFixListPresenter(data, payload, errors)
+
+        expect(Object.keys(result.errors)).toEqual(['personalEmail', 'first', 'year', 'postcode'])
+      })
     })
   })
 

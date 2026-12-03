@@ -33,21 +33,20 @@ const postPersonalFixList = {
     const { yar, auth, payload } = request
 
     const sessionData = yar.get('personalDetailsValidation')
-    const validation = services.validateFixDetails(payload, sessionData.orderedSectionsToFix, schemas.personal)
-    const validationErrors = validation.error?.details ?? []
+    const errorDetails = []
 
-    const emailHasValidationError = validationErrors.some(error => error.path[0] === 'personalEmail')
-    const shouldCheckEmail = sessionData.orderedSectionsToFix.includes('email') && !emailHasValidationError
+    // Sections are checked in page order so the error summary matches the order of the fields on the page.
+    // The email is only checked against other accounts once it has passed validation.
+    for (const section of sessionData.orderedSectionsToFix) {
+      const validation = services.validateFixDetails(payload, [section], schemas.personal)
 
-    let emailCheckErrors = []
-
-    // We only check if the email is already registered when the user is fixing their email and it has passed validation
-    if (shouldCheckEmail) {
-      const emailCheck = await checkPersonalEmailRegisteredService(payload.personalEmail, auth.credentials)
-      emailCheckErrors = emailCheck.error ?? []
+      if (validation.error) {
+        errorDetails.push(...validation.error.details)
+      } else if (section === 'email') {
+        const emailCheck = await checkPersonalEmailRegisteredService(payload.personalEmail, auth.credentials)
+        errorDetails.push(...(emailCheck.error ?? []))
+      }
     }
-
-    const errorDetails = [...validationErrors, ...emailCheckErrors]
 
     if (errorDetails.length > 0) {
       const errors = utils.formatValidationErrors(errorDetails)

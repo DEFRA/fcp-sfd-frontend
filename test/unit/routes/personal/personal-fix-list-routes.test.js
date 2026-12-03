@@ -39,6 +39,14 @@ describe('personal fix list routes', () => {
   let h
   let sessionData
 
+  const mockSectionErrors = (errorsBySection) => {
+    services.validateFixDetails.mockImplementation((payload, [section]) => {
+      const details = errorsBySection[section]
+
+      return details ? { error: { details } } : {}
+    })
+  }
+
   const credentials = {
     crn: '987654321',
     email: 'test@example.com'
@@ -104,7 +112,7 @@ describe('personal fix list routes', () => {
           personalEmail: 'john@example.com'
         }
 
-        services.validateFixDetails.mockReturnValue({})
+        mockSectionErrors({})
         checkPersonalEmailRegisteredService.mockResolvedValue({})
       })
 
@@ -193,7 +201,7 @@ describe('personal fix list routes', () => {
             { field: 'first', message: 'Enter your first name' }
           ]
 
-          services.validateFixDetails.mockReturnValue({ error: validationError })
+          mockSectionErrors({ name: validationError.details })
           utils.formatValidationErrors.mockReturnValue(errors)
           fetchPersonalFixService.mockResolvedValue({ some: 'data' })
           personalFixListPresenter.mockReturnValue({ page: 'data', errors })
@@ -225,18 +233,10 @@ describe('personal fix list routes', () => {
 
         describe('and the personal email field itself has failed validation', () => {
           beforeEach(() => {
-            validationError.details = [
-              {
-                message: 'Enter your first name',
-                path: ['first']
-              },
-              {
-                message: 'Enter a valid email address',
-                path: ['personalEmail']
-              }
-            ]
-
-            services.validateFixDetails.mockReturnValue({ error: validationError })
+            mockSectionErrors({
+              name: validationError.details,
+              email: [{ message: 'Enter a valid email address', path: ['personalEmail'] }]
+            })
           })
 
           test('it does not check whether the personal email is already registered', async () => {
@@ -258,6 +258,18 @@ describe('personal fix list routes', () => {
             await postPersonalFixList.handler(request, h)
 
             expect(utils.formatValidationErrors).toHaveBeenCalledWith([...validationError.details, ...emailError])
+          })
+
+          describe('and the email section comes first on the page', () => {
+            beforeEach(() => {
+              sessionData.orderedSectionsToFix = ['email', 'name']
+            })
+
+            test('it formats the errors in the same order as the page', async () => {
+              await postPersonalFixList.handler(request, h)
+
+              expect(utils.formatValidationErrors).toHaveBeenCalledWith([...emailError, ...validationError.details])
+            })
           })
 
           test('it returns the page with a bad request status', async () => {

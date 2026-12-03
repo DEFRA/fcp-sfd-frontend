@@ -1,7 +1,7 @@
 // Test framework dependencies
 import { describe, test, expect, beforeEach } from 'vitest'
 
-// Thing under test
+// Things under test
 import { personalFixListPresenter } from '../../../../src/presenters/personal/personal-fix-list-presenter.js'
 
 describe('personalFixListPresenter', () => {
@@ -215,26 +215,50 @@ describe('personalFixListPresenter', () => {
   })
 
   describe('the "errors" property', () => {
-    let errors
+    describe('when there are no errors', () => {
+      test('it returns null', () => {
+        const result = personalFixListPresenter(data, payload)
 
-    beforeEach(() => {
-      errors = {
-        first: { message: 'Enter your first name' },
-        year: { message: 'Enter a valid year' },
-        postcode: { message: 'Enter a postcode' },
-        personalEmail: { message: 'Enter an email address' }
-      }
+        expect(result.errors).toBeNull()
+      })
     })
 
-    test('it sorts errors by section and field order', () => {
-      const result = personalFixListPresenter(data, payload, errors)
+    describe('when there are errors', () => {
+      let errors
 
-      expect(result.errors).toEqual([
-        { field: 'first', message: 'Enter your first name' },
-        { field: 'year', message: 'Enter a valid year' },
-        { field: 'postcode', message: 'Enter a postcode' },
-        { field: 'personalEmail', message: 'Enter an email address' }
-      ])
+      beforeEach(() => {
+        errors = {
+          personalEmail: { text: 'Enter an email address' },
+          last: { text: 'Enter last name' },
+          middle: { text: 'Middle names must be 100 characters or less' },
+          postcode: { text: 'Enter a postcode' },
+          year: { text: 'Enter a valid year' }
+        }
+      })
+
+      test('it returns the errors keyed by field in the order they appear on the page', () => {
+        const result = personalFixListPresenter(data, payload, errors)
+
+        expect(Object.entries(result.errors)).toEqual([
+          ['middle', { text: 'Middle names must be 100 characters or less' }],
+          ['last', { text: 'Enter last name' }],
+          ['year', { text: 'Enter a valid year' }],
+          ['postcode', { text: 'Enter a postcode' }],
+          ['personalEmail', { text: 'Enter an email address' }]
+        ])
+      })
+
+      describe('and the email section is shown first', () => {
+        beforeEach(() => {
+          data.orderedSectionsToFix = ['email', 'name', 'dob', 'address', 'phone']
+        })
+
+        test('it returns the email error first', () => {
+          const result = personalFixListPresenter(data, payload, errors)
+
+          expect(Object.keys(result.errors)).toEqual(['personalEmail', 'middle', 'last', 'year', 'postcode'])
+        })
+      })
     })
   })
 })

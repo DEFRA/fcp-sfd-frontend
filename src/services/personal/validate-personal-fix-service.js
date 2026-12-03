@@ -1,9 +1,8 @@
 /**
  * Validates the details submitted on the `/personal-fix-list` page.
  *
- * Wraps the engine's fix details validation so the route only has to ask
- * "are there any errors?". Keeping this in a frontend service means
- * frontend-only checks can be added here later without changing the route.
+ * Wraps the engine's fix details validation and error formatting so the route
+ * only has to ask "are there any errors?".
  *
  * Returns the errors formatted for the page (keyed by field name), or `null`
  * when the details are valid.

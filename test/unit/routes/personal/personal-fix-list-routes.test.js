@@ -127,15 +127,20 @@ describe('personal fix list routes', () => {
 
     describe('when validation fails', () => {
       let errors
+      let pageData
 
       beforeEach(() => {
         errors = {
           first: { text: 'Enter first name' }
         }
+        pageData = {
+          page: 'data',
+          errors: { first: { text: 'Error from the presenter' } }
+        }
 
         validatePersonalFixService.mockReturnValue(errors)
         fetchPersonalFixService.mockResolvedValue({ some: 'data' })
-        personalFixListPresenter.mockReturnValue({ page: 'data', errors })
+        personalFixListPresenter.mockReturnValue(pageData)
       })
 
       test('it fetches personal fix data', async () => {
@@ -153,7 +158,7 @@ describe('personal fix list routes', () => {
       test('it renders the page with the presenter output and a 400 status', async () => {
         const response = await postPersonalFixList.handler(request, h)
 
-        expect(h.view).toHaveBeenCalledWith('personal/personal-fix-list.njk', { page: 'data', errors })
+        expect(h.view).toHaveBeenCalledWith('personal/personal-fix-list.njk', pageData)
         expect(response.code).toHaveBeenCalledWith(400)
         expect(response.takeover).toHaveBeenCalled()
       })

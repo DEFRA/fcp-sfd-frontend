@@ -2,6 +2,7 @@
 
 {% from "govuk/components/input/macro.njk" import govukInput %}
 {% from "govuk/components/button/macro.njk" import govukButton %}
+{% from "govuk/components/details/macro.njk" import govukDetails %}
 {% from "govuk/components/error-summary/macro.njk" import govukErrorSummary %}
 {% from "common/navigation/back-sign-out-link.njk" import appBackSignOutLink with context %}
 {% from "common/sub-header/macro.njk" import subHeader %}
@@ -39,6 +40,17 @@
             }
           }) }}
         </div>
+
+        {% set emailInUseHelpHtml %}
+          <p class="govuk-body">You cannot use an email address that is already linked to another account.</p>
+          <p class="govuk-body">If you do not have another email address, contact the Rural Payments Agency to update your details.</p>
+          {% include 'common/contact/contact-phone.njk' %}
+        {% endset %}
+
+        {{ govukDetails({
+          summaryText: "I do not have another email address",
+          html: emailInUseHelpHtml
+        }) }}
 
         {{ govukButton({ text: "Continue", preventDoubleClick: true }) }}
       </form>

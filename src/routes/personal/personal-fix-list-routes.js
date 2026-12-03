@@ -35,16 +35,20 @@ const postPersonalFixList = {
     const sessionData = yar.get('personalDetailsValidation')
     const errorDetails = []
 
-    // Sections are checked in page order so the error summary matches the order of the fields on the page.
-    // The email is only checked against other accounts once it has passed validation.
+    // Each section is validated on its own, in page order, so that if the email is a
+    // duplicate its error is added at the email section's position rather than at the end.
     for (const section of sessionData.orderedSectionsToFix) {
       const validation = services.validateFixDetails(payload, [section], schemas.personal)
 
       if (validation.error) {
         errorDetails.push(...validation.error.details)
       } else if (section === 'email') {
+        // checkPersonalEmailRegisteredService returns an array of Joi-style error details, not a Joi error object
         const emailCheck = await checkPersonalEmailRegisteredService(payload.personalEmail, auth.credentials)
-        errorDetails.push(...(emailCheck.error ?? []))
+
+        if (emailCheck.error) {
+          errorDetails.push(...emailCheck.error)
+        }
       }
     }
 

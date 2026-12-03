@@ -183,6 +183,19 @@ describe('personal fix list routes', () => {
         })
       })
 
+      describe('and checking whether the personal email is already registered fails', () => {
+        beforeEach(() => {
+          checkPersonalEmailRegisteredService.mockRejectedValue(new Error('Failed to check personal email address'))
+        })
+
+        test('it rejects without storing the session data or redirecting', async () => {
+          await expect(postPersonalFixList.handler(request, h)).rejects.toThrow('Failed to check personal email address')
+
+          expect(services.setFixSessionData).not.toHaveBeenCalled()
+          expect(h.redirect).not.toHaveBeenCalled()
+        })
+      })
+
       describe('and the validation fails', () => {
         let validationError
         let errors

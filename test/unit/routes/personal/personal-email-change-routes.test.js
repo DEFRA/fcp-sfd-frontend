@@ -190,6 +190,24 @@ describe('personal email change', () => {
         })
       })
 
+      describe('and checking whether the email is already registered fails', () => {
+        beforeEach(() => {
+          checkPersonalEmailRegisteredService.mockRejectedValue(new Error('Failed to check personal email address'))
+        })
+
+        test('it rejects without setting the payload on the yar state', async () => {
+          await expect(postPersonalEmailChange.options.handler(request, h)).rejects.toThrow('Failed to check personal email address')
+
+          expect(setSessionData).not.toHaveBeenCalled()
+        })
+
+        test('it does not redirect to the /account-email-check page', async () => {
+          await expect(postPersonalEmailChange.options.handler(request, h)).rejects.toThrow()
+
+          expect(h.redirect).not.toHaveBeenCalled()
+        })
+      })
+
       describe('and the validation fails', () => {
         let err
 

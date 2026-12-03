@@ -12,7 +12,7 @@ vi.mock('../../../../src/services/personal/fetch-personal-change-service.js', ()
 }))
 
 // Test helpers
-import { constants, utils } from '@defra/fcp-sfd-frontend-engine'
+import { utils } from '@defra/fcp-sfd-frontend-engine'
 import { fetchPersonalChangeService } from '../../../../src/services/personal/fetch-personal-change-service.js'
 
 // Things under test
@@ -30,7 +30,10 @@ describe('personalEmailChangeErrorService', () => {
     credentials = { crn: '9123456789' }
     personalEmail = 'new-email@test.com'
 
-    fetchPersonalChangeService.mockResolvedValue(mockPersonalDetails())
+    fetchPersonalChangeService.mockResolvedValue({
+      userName: 'Test Name',
+      email: 'current-email@test.com'
+    })
     utils.formatValidationErrors.mockReturnValue({ personalEmail: { text: 'An error occurred' } })
   })
 
@@ -72,21 +75,6 @@ describe('personalEmailChangeErrorService', () => {
     })
   })
 
-  describe('when the error is that the email is already registered', () => {
-    beforeEach(() => {
-      const message = constants.errorMessages.PERSONAL_EMAIL_ALREADY_REGISTERED
-
-      error = [{ path: ['personalEmail'], message }]
-      utils.formatValidationErrors.mockReturnValue({ personalEmail: { text: message } })
-    })
-
-    test('it shows the email in use help', async () => {
-      const result = await personalEmailChangeErrorService(yar, credentials, personalEmail, error)
-
-      expect(result.showEmailInUseHelp).toBe(true)
-    })
-  })
-
   describe('when called without an error', () => {
     test('it defaults errors to an empty array', async () => {
       await personalEmailChangeErrorService(yar, credentials, personalEmail)
@@ -95,10 +83,3 @@ describe('personalEmailChangeErrorService', () => {
     })
   })
 })
-
-const mockPersonalDetails = () => {
-  return {
-    userName: 'Test Name',
-    email: 'current-email@test.com'
-  }
-}

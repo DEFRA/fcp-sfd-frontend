@@ -1,0 +1,35 @@
+// Which OS map style we get. Outdoor shows roads, woods and fields. 3857 is the projection web maps use
+const OS_MAPS_LAYER = 'Outdoor_3857'
+
+// Each tile is a square picture 256 pixels wide and high, which is what OS sends
+const OS_TILE_SIZE_PX = 256
+
+// The version of the style document format MapLibre reads. It only understands version 8
+const MAP_STYLE_SPEC_VERSION = 8
+
+// The map is not one big picture. It is a grid of small square pictures called tiles, and the
+// browser only asks for the tiles that are on screen.
+// The zoom level is how close in you are. A low number is far away (the whole country) and a high
+// number is up close (a single field). Each step up doubles the detail, with a new set of tiles.
+//
+// OS only has tiles from zoom 7 (the whole of Great Britain) upwards:
+//   7 to 16  - up to roughly a village or large field
+//   17 to 20 - individual buildings and field boundaries
+// We use the full range so people can see their fields. Past the max zoom the map stretches the
+// last tiles, so the picture gets blurry instead of more detailed.
+// https://docs.os.uk/os-apis/accessing-os-apis/os-maps-api/layers-and-styles
+const OS_MIN_ZOOM = 7
+const OS_MAX_ZOOM = 20
+
+// z is the zoom level, x is how far across the grid the tile is and y is how far down.
+// MapLibre fills these in for every tile it needs, e.g. /view-land/os-tiles/9/254/166
+const OS_TILES_PATH = '/view-land/os-tiles/{z}/{x}/{y}'
+
+export {
+  OS_MAPS_LAYER,
+  OS_TILE_SIZE_PX,
+  MAP_STYLE_SPEC_VERSION,
+  OS_MIN_ZOOM,
+  OS_MAX_ZOOM,
+  OS_TILES_PATH
+}

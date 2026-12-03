@@ -205,10 +205,10 @@ describe('personal fix list routes', () => {
           expect(utils.formatValidationErrors).toHaveBeenCalledWith(validationError.details)
         })
 
-        test('it does not check whether the personal email is already registered', async () => {
+        test('it checks whether the personal email is already registered', async () => {
           await postPersonalFixList.handler(request, h)
 
-          expect(checkPersonalEmailRegisteredService).not.toHaveBeenCalled()
+          expect(checkPersonalEmailRegisteredService).toHaveBeenCalledWith('john@example.com', credentials)
         })
 
         test('it fetches personal fix data', async () => {
@@ -221,6 +221,57 @@ describe('personal fix list routes', () => {
           await postPersonalFixList.handler(request, h)
 
           expect(h.view).toHaveBeenCalledWith('personal/personal-fix-list.njk', { page: 'data', errors })
+        })
+
+        describe('and the personal email field itself has failed validation', () => {
+          beforeEach(() => {
+            validationError.details = [
+              {
+                message: 'Enter your first name',
+                path: ['first']
+              },
+              {
+                message: 'Enter a valid email address',
+                path: ['personalEmail']
+              }
+            ]
+
+            services.validateFixDetails.mockReturnValue({ error: validationError })
+          })
+
+          test('it does not check whether the personal email is already registered', async () => {
+            await postPersonalFixList.handler(request, h)
+
+            expect(checkPersonalEmailRegisteredService).not.toHaveBeenCalled()
+          })
+        })
+
+        describe('and the personal email is also already registered', () => {
+          let emailError
+
+          beforeEach(() => {
+            emailError = [{ message: 'This email address is already in use for another personal account. Enter a different email address.', path: ['personalEmail'] }]
+            checkPersonalEmailRegisteredService.mockResolvedValue({ error: emailError })
+          })
+
+          test('it formats both the validation and email errors together', async () => {
+            await postPersonalFixList.handler(request, h)
+
+            expect(utils.formatValidationErrors).toHaveBeenCalledWith([...validationError.details, ...emailError])
+          })
+
+          test('it returns the page with a bad request status', async () => {
+            await postPersonalFixList.handler(request, h)
+
+            expect(h.view().code).toHaveBeenCalledWith(400)
+          })
+
+          test('it does not store the session data or redirect', async () => {
+            await postPersonalFixList.handler(request, h)
+
+            expect(services.setFixSessionData).not.toHaveBeenCalled()
+            expect(h.redirect).not.toHaveBeenCalled()
+          })
         })
       })
     })

@@ -34,13 +34,15 @@ const postPersonalFixList = {
 
     const sessionData = yar.get('personalDetailsValidation')
     const validation = services.validateFixDetails(payload, sessionData.orderedSectionsToFix, schemas.personal)
-    const emailCheck = !validation.error && sessionData.orderedSectionsToFix.includes('email')
+    const validationErrors = validation.error?.details ?? []
+    const emailFieldIsValid = !validationErrors.some(({ path }) => path[0] === 'personalEmail')
+    const emailCheck = sessionData.orderedSectionsToFix.includes('email') && emailFieldIsValid
       ? await checkPersonalEmailRegisteredService(payload.personalEmail, auth.credentials)
       : {}
-    const error = validation.error?.details ?? emailCheck.error
+    const errorDetails = [...validationErrors, ...(emailCheck.error ?? [])]
 
-    if (error) {
-      const errors = utils.formatValidationErrors(error)
+    if (errorDetails.length > 0) {
+      const errors = utils.formatValidationErrors(errorDetails)
       const personalDetails = await fetchPersonalFixService(auth.credentials, sessionData)
       const pageData = personalFixListPresenter(personalDetails, payload, errors)
 

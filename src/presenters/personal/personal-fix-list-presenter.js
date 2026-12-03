@@ -7,11 +7,6 @@ import { presenters, constants } from '@defra/fcp-sfd-frontend-engine'
 
 const personalFixListPresenter = (data, payload, errors = null) => {
   const { day, month, year } = formatDateOfBirth(data, payload)
-  const { PERSONAL_SECTION_FIELD_ORDER } = constants.interrupterJourney
-
-  const sortedErrors = errors
-    ? presenters.sortErrorsBySectionOrder(errors, data.orderedSectionsToFix, PERSONAL_SECTION_FIELD_ORDER)
-    : null
 
   return {
     userName: data.userName ?? null,
@@ -29,7 +24,7 @@ const personalFixListPresenter = (data, payload, errors = null) => {
     personalMobile: presenters.formatNumber(payload?.personalMobile, data.changePersonalPhoneNumbers?.personalMobile, data.mobile),
     personalEmail: payload?.personalEmail ?? data.changePersonalEmail?.personalEmail ?? data.email,
     address: formatAddress(payload, data.changePersonalAddress),
-    errors: sortedErrors
+    errors: orderErrors(errors, data.orderedSectionsToFix)
   }
 }
 
@@ -98,6 +93,30 @@ const formatDateOfBirth = (data, payload) => {
     month: data.changePersonalDob?.month ?? data.dateOfBirth.month?.toString() ?? '',
     year: data.changePersonalDob?.year ?? data.dateOfBirth.year?.toString() ?? ''
   }
+}
+
+/**
+ * Puts the errors in the same order as the fields on the page, so the error
+ * summary matches what the user sees.
+ *
+ * The template looks errors up by field name (e.g. `errors.first.text`), so
+ * the sorted list is turned back into an object keyed by field name.
+ */
+const orderErrors = (errors, orderedSectionsToFix) => {
+  if (!errors) {
+    return null
+  }
+
+  const { PERSONAL_SECTION_FIELD_ORDER } = constants.interrupterJourney
+  const sortedErrors = presenters.sortErrorsBySectionOrder(errors, orderedSectionsToFix, PERSONAL_SECTION_FIELD_ORDER)
+
+  const orderedErrors = {}
+
+  for (const error of sortedErrors) {
+    orderedErrors[error.field] = { text: error.text }
+  }
+
+  return orderedErrors
 }
 
 export {

@@ -264,7 +264,8 @@ const getPageData = () => {
     pageTitle: 'What is your personal email address?',
     metaDescription: 'Update the email address for your personal account.',
     userName: 'Alfred Waldron',
-    personalEmail: 'new-email@test.com'
+    personalEmail: 'new-email@test.com',
+    showEmailAlreadyRegisteredHelp: false
   }
 }
 

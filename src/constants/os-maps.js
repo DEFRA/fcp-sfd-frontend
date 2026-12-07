@@ -1,3 +1,6 @@
+// The OS Maps API address we get tiles from. It is the same in every environment, so it is not config
+const OS_MAPS_BASE_URL = 'https://api.os.uk/maps/raster/v1/zxy'
+
 // Which OS map style we get. Outdoor shows roads, woods and fields. 3857 is the projection web maps use
 const OS_MAPS_LAYER = 'Outdoor_3857'
 
@@ -26,6 +29,7 @@ const OS_MAX_ZOOM = 20
 const OS_TILES_PATH = '/view-land/os-tiles/{z}/{x}/{y}'
 
 export {
+  OS_MAPS_BASE_URL,
   OS_MAPS_LAYER,
   OS_TILE_SIZE_PX,
   MAP_STYLE_SPEC_VERSION,

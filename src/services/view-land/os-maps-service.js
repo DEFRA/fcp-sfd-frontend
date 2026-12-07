@@ -24,16 +24,16 @@
  *
  * Configuration
  *   - OS_MAPS_API_KEY: the OS Data Hub project API key (not the secret). See src/config/os-maps.js.
- *   - OS_MAPS_BASE_URL: the ZXY tile URL. The default is correct, so it does not need setting.
  *   - APP_BASE_URL: the public URL users reach the service on. It is used to build the tile URLs
  *     in the style, and is set in each CDP environment (empty locally).
- *   - The layer, zoom range and tile path are in src/constants/os-maps.js.
+ *   - The OS tile URL, layer, zoom range and tile path are in src/constants/os-maps.js.
  *
  * OS docs: https://docs.os.uk/os-apis/accessing-os-apis/os-maps-api
  */
 import { config } from '../../config/index.js'
 import {
   MAP_STYLE_SPEC_VERSION,
+  OS_MAPS_BASE_URL,
   OS_MAPS_LAYER,
   OS_MAX_ZOOM,
   OS_MIN_ZOOM,
@@ -58,10 +58,10 @@ const logger = createLogger()
  * not be reached. The failure is logged, without the API key.
  */
 const fetchOsTile = async ({ z, x, y }) => {
-  const { baseUrl, apiKey } = config.get('osMapsConfig')
+  const { apiKey } = config.get('osMapsConfig')
 
   // The key is added here, on the server, so it never reaches the browser
-  const url = `${baseUrl}/${OS_MAPS_LAYER}/${z}/${x}/${y}.png?key=${apiKey}`
+  const url = `${OS_MAPS_BASE_URL}/${OS_MAPS_LAYER}/${z}/${x}/${y}.png?key=${apiKey}`
 
   try {
     const response = await fetch(url)

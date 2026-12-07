@@ -3,6 +3,13 @@ import { describe, test, expect, beforeEach, vi } from 'vitest'
 
 // Mocks
 const mockDalConnector = { query: vi.fn() }
+const mockConfigValues = {}
+
+vi.mock('../../../../src/config/index.js', () => ({
+  config: {
+    get: (key) => mockConfigValues[key]
+  }
+}))
 
 vi.mock('../../../../src/dal/connector.js', () => ({
   getDalConnector: vi.fn(() => mockDalConnector)
@@ -31,7 +38,33 @@ describe('checkPersonalEmailRegisteredService', () => {
       sessionId: 'test-session-id'
     }
 
+    mockConfigValues['featureToggle.personalEmailDuplicateCheckEnabled'] = true
+
     fetchPersonalDetailsService.mockResolvedValue({ email: 'current-email@test.com' })
+  })
+
+  describe('when the personal email duplicate check toggle is off', () => {
+    beforeEach(() => {
+      mockConfigValues['featureToggle.personalEmailDuplicateCheckEnabled'] = false
+    })
+
+    test('it does not fetch the personal details', async () => {
+      await checkPersonalEmailRegisteredService('new-email@test.com', credentials)
+
+      expect(fetchPersonalDetailsService).not.toHaveBeenCalled()
+    })
+
+    test('it does not check the DAL', async () => {
+      await checkPersonalEmailRegisteredService('new-email@test.com', credentials)
+
+      expect(mockDalConnector.query).not.toHaveBeenCalled()
+    })
+
+    test('it returns no error', async () => {
+      const result = await checkPersonalEmailRegisteredService('new-email@test.com', credentials)
+
+      expect(result).toEqual({})
+    })
   })
 
   describe('when the email is unchanged', () => {

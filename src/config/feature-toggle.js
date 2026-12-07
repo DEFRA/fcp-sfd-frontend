@@ -30,6 +30,12 @@ export const featureToggleConfig = {
       default: false,
       env: 'VIEW_LAND_ENABLED'
     },
+    personalEmailDuplicateCheckEnabled: {
+      doc: 'Enables the check that blocks a personal email already registered to another customer',
+      format: Boolean,
+      default: false,
+      env: 'PERSONAL_EMAIL_DUPLICATE_CHECK_ENABLED'
+    },
     personalDetails: {
       updatePersonalDetails: {
         doc: 'Enables the update personal details feature',

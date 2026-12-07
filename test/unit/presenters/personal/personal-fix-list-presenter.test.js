@@ -4,7 +4,7 @@ import { describe, test, expect, beforeEach } from 'vitest'
 // Test helpers
 import { constants } from '@defra/fcp-sfd-frontend-engine'
 
-// Thing under test
+// Things under test
 import { personalFixListPresenter } from '../../../../src/presenters/personal/personal-fix-list-presenter.js'
 
 describe('personalFixListPresenter', () => {
@@ -219,37 +219,49 @@ describe('personalFixListPresenter', () => {
   })
 
   describe('the "errors" property', () => {
-    let errors
+    describe('when there are no errors', () => {
+      test('it returns null', () => {
+        const result = personalFixListPresenter(data, payload)
 
-    beforeEach(() => {
-      errors = {
-        personalEmail: { text: 'Enter an email address' },
-        postcode: { text: 'Enter a postcode' },
-        year: { text: 'Enter a valid year' },
-        first: { text: 'Enter your first name' }
-      }
+        expect(result.errors).toBeNull()
+      })
     })
 
-    test('it orders the errors by section and field order', () => {
-      const result = personalFixListPresenter(data, payload, errors)
+    describe('when there are errors', () => {
+      let errors
 
-      expect(Object.entries(result.errors)).toEqual([
-        ['first', { text: 'Enter your first name' }],
-        ['year', { text: 'Enter a valid year' }],
-        ['postcode', { text: 'Enter a postcode' }],
-        ['personalEmail', { text: 'Enter an email address' }]
-      ])
-    })
-
-    describe('when the email section comes first on the page', () => {
       beforeEach(() => {
-        data.orderedSectionsToFix = ['email', 'name', 'dob', 'address', 'phone']
+        errors = {
+          personalEmail: { text: 'Enter an email address' },
+          last: { text: 'Enter last name' },
+          middle: { text: 'Middle names must be 100 characters or less' },
+          postcode: { text: 'Enter a postcode' },
+          year: { text: 'Enter a valid year' }
+        }
       })
 
-      test('it puts the email error first', () => {
+      test('it returns the errors keyed by field in the order they appear on the page', () => {
         const result = personalFixListPresenter(data, payload, errors)
 
-        expect(Object.keys(result.errors)).toEqual(['personalEmail', 'first', 'year', 'postcode'])
+        expect(Object.entries(result.errors)).toEqual([
+          ['middle', { text: 'Middle names must be 100 characters or less' }],
+          ['last', { text: 'Enter last name' }],
+          ['year', { text: 'Enter a valid year' }],
+          ['postcode', { text: 'Enter a postcode' }],
+          ['personalEmail', { text: 'Enter an email address' }]
+        ])
+      })
+
+      describe('and the email section is shown first', () => {
+        beforeEach(() => {
+          data.orderedSectionsToFix = ['email', 'name', 'dob', 'address', 'phone']
+        })
+
+        test('it returns the email error first', () => {
+          const result = personalFixListPresenter(data, payload, errors)
+
+          expect(Object.keys(result.errors)).toEqual(['personalEmail', 'middle', 'last', 'year', 'postcode'])
+        })
       })
     })
   })

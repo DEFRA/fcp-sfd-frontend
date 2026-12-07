@@ -41,8 +41,13 @@
             {% if section === 'name' %}
               <h2 class="govuk-heading-m">Business name</h2>
               {{ govukInput({
-                id: "business-name",
+                label: {
+                  text: "Business name",
+                  classes: "govuk-visually-hidden"
+                },
+                id: "businessName",
                 name: "businessName",
+                autocomplete: "organization",
                 value: changeBusinessName,
                 errorMessage: errors.businessName and {
                   text: errors.businessName.text
@@ -62,7 +67,7 @@
                 id: "address1",
                 name: "address1",
                 value: address.address1,
-                autocomplete: "address-1",
+                autocomplete: "address-line1",
                 errorMessage: errors.address1 and {
                   text: errors.address1.text
                 }
@@ -75,7 +80,7 @@
                 id: "address2",
                 name: "address2",
                 value: address.address2,
-                autocomplete: "address-2",
+                autocomplete: "address-line2",
                 errorMessage: errors.address2 and {
                   text: errors.address2.text
                 }
@@ -88,7 +93,7 @@
                 id: "address3",
                 name: "address3",
                 value: address.address3,
-                autocomplete: "address-3",
+                autocomplete: "address-line3",
                 errorMessage: errors.address3 and {
                   text: errors.address3.text
                 }
@@ -115,6 +120,7 @@
                 classes: "govuk-!-width-two-thirds",
                 id: "county",
                 name: "county",
+                autocomplete: "address-level1",
                 value: address.county,
                 errorMessage: errors.county and {
                   text: errors.county.text
@@ -165,7 +171,7 @@
                 id: "businessTelephone",
                 name: "businessTelephone",
                 value: businessTelephone,
-                autocomplete: "telephone",
+                autocomplete: "work tel",
                 errorMessage: errors.businessTelephone and {
                   text: errors.businessTelephone.text
                 }
@@ -180,7 +186,7 @@
                 id: "businessMobile",
                 name: "businessMobile",
                 value: businessMobile,
-                autocomplete: "mobile",
+                autocomplete: "mobile tel",
                 errorMessage: errors.businessMobile and {
                   text: errors.businessMobile.text
                 }
@@ -190,9 +196,16 @@
             {% if section === 'email' %}
               <h2 class="govuk-heading-m">Business email address</h2>
               {{ govukInput({
+                label: {
+                  text: "Business email address",
+                  classes: "govuk-visually-hidden"
+                },
                 classes: "govuk-input--width-20",
                 id: "businessEmail",
                 name: "businessEmail",
+                type: "email",
+                autocomplete: "work email",
+                spellcheck: false,
                 value: businessEmail,
                 errorMessage: errors.businessEmail and {
                   text: errors.businessEmail.text
@@ -214,7 +227,7 @@
                   "
                 },
                 classes: "govuk-input--width-20",
-                id: "business-vat",
+                id: "vatNumber",
                 name: "vatNumber",
                 value: vatNumber,
                 errorMessage: errors.vatNumber and {

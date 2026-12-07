@@ -140,6 +140,18 @@ describe('validatePersonalFixService', () => {
     })
   })
 
+  describe('when a field in a section not being fixed is invalid', () => {
+    beforeEach(() => {
+      payload.personalTelephone = 'not a number'
+    })
+
+    test('it returns null', async () => {
+      const result = await validatePersonalFixService(payload, orderedSectionsToFix, credentials)
+
+      expect(result).toBeNull()
+    })
+  })
+
   describe('when checking whether the personal email is already registered fails', () => {
     beforeEach(() => {
       checkPersonalEmailRegisteredService.mockRejectedValue(new Error('Failed to check personal email address'))

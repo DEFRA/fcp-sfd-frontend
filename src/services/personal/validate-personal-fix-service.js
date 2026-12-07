@@ -1,15 +1,19 @@
 /**
- * Validates the details submitted on the `/personal-fix-list` page
+ * Validates the details submitted on the `/personal-fix-list` page.
  *
- * Validates every section the user is fixing, then checks whether the personal email is already registered to
- * another customer. The email check only runs when the email is being fixed and has passed validation.
+ * Wraps the engine's fix details validation and error formatting so the route
+ * only has to ask "are there any errors?".
  *
- * Returns the formatted errors, or null when there are no errors
+ * When the email is being fixed and has passed validation, it also checks
+ * whether the email is already registered to another customer.
+ *
+ * Returns the errors formatted for the page (keyed by field name), or `null`
+ * when the details are valid.
  *
  * @module validatePersonalFixService
  */
 
-import { schemas, services, utils } from '@defra/fcp-sfd-frontend-engine'
+import { services, schemas, utils } from '@defra/fcp-sfd-frontend-engine'
 
 import { checkPersonalEmailRegisteredService } from './check-personal-email-registered-service.js'
 

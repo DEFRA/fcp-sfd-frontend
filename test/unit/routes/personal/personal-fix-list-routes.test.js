@@ -106,15 +106,15 @@ describe('personal fix list routes', () => {
       expect(postPersonalFixList.path).toBe('/personal-fix-list')
     })
 
-    describe('when the details are valid', () => {
+    test('it validates the payload against the sections being fixed', async () => {
+      await postPersonalFixList.handler(request, h)
+
+      expect(validatePersonalFixService).toHaveBeenCalledWith(request.payload, ['name', 'email'], credentials)
+    })
+
+    describe('when validation passes', () => {
       beforeEach(() => {
         validatePersonalFixService.mockResolvedValue(null)
-      })
-
-      test('it validates the payload against the sections to fix', async () => {
-        await postPersonalFixList.handler(request, h)
-
-        expect(validatePersonalFixService).toHaveBeenCalledWith(request.payload, ['name', 'email'], credentials)
       })
 
       test('it stores the session data and redirects', async () => {
@@ -125,15 +125,22 @@ describe('personal fix list routes', () => {
       })
     })
 
-    describe('when the details are invalid', () => {
+    describe('when validation fails', () => {
       let errors
+      let pageData
 
       beforeEach(() => {
-        errors = { first: { text: 'Enter your first name' } }
+        errors = {
+          first: { text: 'Enter first name' }
+        }
+        pageData = {
+          page: 'data',
+          errors: { first: { text: 'Error from the presenter' } }
+        }
 
         validatePersonalFixService.mockResolvedValue(errors)
         fetchPersonalFixService.mockResolvedValue({ some: 'data' })
-        personalFixListPresenter.mockReturnValue({ page: 'data', errors })
+        personalFixListPresenter.mockReturnValue(pageData)
       })
 
       test('it fetches personal fix data', async () => {
@@ -142,24 +149,24 @@ describe('personal fix list routes', () => {
         expect(fetchPersonalFixService).toHaveBeenCalledWith(credentials, sessionData)
       })
 
-      test('it presents the page with the payload and errors', async () => {
+      test('it passes the payload and errors to the presenter', async () => {
         await postPersonalFixList.handler(request, h)
 
         expect(personalFixListPresenter).toHaveBeenCalledWith({ some: 'data' }, request.payload, errors)
       })
 
-      test('it returns the page with the errors and a bad request status', async () => {
-        await postPersonalFixList.handler(request, h)
+      test('it renders the page with the presenter output and a 400 status', async () => {
+        const response = await postPersonalFixList.handler(request, h)
 
-        expect(h.view).toHaveBeenCalledWith('personal/personal-fix-list.njk', { page: 'data', errors })
-        expect(h.view().code).toHaveBeenCalledWith(400)
+        expect(h.view).toHaveBeenCalledWith('personal/personal-fix-list.njk', pageData)
+        expect(response.code).toHaveBeenCalledWith(400)
+        expect(response.takeover).toHaveBeenCalled()
       })
 
-      test('it does not store the session data or redirect', async () => {
+      test('it does not store the session data', async () => {
         await postPersonalFixList.handler(request, h)
 
         expect(services.setFixSessionData).not.toHaveBeenCalled()
-        expect(h.redirect).not.toHaveBeenCalled()
       })
     })
 

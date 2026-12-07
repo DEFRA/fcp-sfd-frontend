@@ -98,10 +98,11 @@ const formatDateOfBirth = (data, payload) => {
 }
 
 /**
- * Puts the errors in the same order as the sections and fields on the page.
+ * Puts the errors in the same order as the fields on the page, so the error
+ * summary matches what the user sees.
  *
- * Returns an object keyed by field, because the template looks up each field's error
- * and builds the error summary from the object's key order.
+ * The template looks errors up by field name (e.g. `errors.first.text`), so
+ * the sorted list is turned back into an object keyed by field name.
  */
 const orderErrors = (errors, orderedSectionsToFix) => {
   if (!errors) {
@@ -110,6 +111,7 @@ const orderErrors = (errors, orderedSectionsToFix) => {
 
   const { PERSONAL_SECTION_FIELD_ORDER } = constants.interrupterJourney
   const sortedErrors = presenters.sortErrorsBySectionOrder(errors, orderedSectionsToFix, PERSONAL_SECTION_FIELD_ORDER)
+
   const orderedErrors = {}
 
   for (const error of sortedErrors) {

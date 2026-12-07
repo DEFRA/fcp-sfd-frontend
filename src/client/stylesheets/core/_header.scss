@@ -1,11 +1,14 @@
-@use "variables/colours" as *;
+@use "govuk-frontend" as *;
 
-// Example namespaced custom element style CSS classes
-
-.app-header {
-  border-bottom-color: $app-light-grey;
-  // Override the default GOV.UK header homepage link style 
-  .govuk-header__link.govuk-header__link--homepage {
-    font-weight: bold;
+// Keep the brand colour background of the GOV.UK header on the Generic header
+.app-generic-header--brand {
+  @media screen {
+    background: govuk-functional-colour(brand);
   }
+}
+
+// Scale the logo down so it doesn't cause horizontal scrolling at narrow widths (WCAG 1.4.10)
+.app-generic-header__logotype {
+  max-width: 100%;
+  height: auto;
 }

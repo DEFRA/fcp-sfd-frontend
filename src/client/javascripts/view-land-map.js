@@ -1,13 +1,13 @@
 import InteractiveMap from '@defra/interactive-map'
-import { OS_MIN_ZOOM } from '../../constants/os-maps.js'
+import { MAP_START_CENTER, OS_MIN_ZOOM } from '../../constants/os-maps.js'
 
 // The instance is exported so it is used and later code, such as plugins or event handlers, can reach it
-const interactiveMap = new InteractiveMap('map', {
+const viewLandMap = new InteractiveMap('map', {
   behaviour: 'hybrid',
   mapLabel: 'Map of your land',
   minZoom: OS_MIN_ZOOM,
   zoom: OS_MIN_ZOOM,
-  center: [-1.5, 52.8],
+  center: MAP_START_CENTER,
   containerHeight: '650px',
   mapStyle: {
     // Served by our own server, which adds the OS Maps API key to the tile requests
@@ -17,4 +17,4 @@ const interactiveMap = new InteractiveMap('map', {
   }
 })
 
-export default interactiveMap
+export default viewLandMap

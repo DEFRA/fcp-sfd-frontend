@@ -28,11 +28,18 @@ const OS_MAX_ZOOM = 20
 // MapLibre fills these in for every tile it needs, e.g. /view-land/os-tiles/9/254/166
 const OS_TILES_PATH = '/view-land/os-tiles/{z}/{x}/{y}'
 
+// Where the map first opens, as [longitude, latitude]. This is roughly the middle of England, so the
+// map starts zoomed out on the whole of Great Britain.
+// This is a placeholder for now. Once we have the user's land data the map should open framed on
+// their land instead, and this would only be used when there is no land to show
+const MAP_START_CENTER = [-1.5, 52.8]
+
 export {
   OS_MAPS_BASE_URL,
   OS_MAPS_LAYER,
   OS_TILE_SIZE_PX,
   MAP_STYLE_SPEC_VERSION,
+  MAP_START_CENTER,
   OS_MIN_ZOOM,
   OS_MAX_ZOOM,
   OS_TILES_PATH

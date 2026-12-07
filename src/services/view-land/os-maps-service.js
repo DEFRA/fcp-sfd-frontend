@@ -8,7 +8,7 @@
  * So the browser never talks to OS. It talks to our server, and our server talks to OS.
  *
  * How the pieces fit together
- *   1. The map script (src/client/javascripts/view-land.js) asks for a map style from
+ *   1. The map script (src/client/javascripts/view-land-map.js) asks for a map style from
  *      GET /view-land/os-basemap. That route calls `buildOsBasemapStyle` below.
  *   2. The style tells the map to get its tiles from our own route,
  *      GET /view-land/os-tiles/{z}/{x}/{y}, and tells it which zoom levels have tiles.

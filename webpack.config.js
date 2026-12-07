@@ -25,7 +25,7 @@ export default {
     },
     // Loaded only on the view land page so the map library isn't sent to every page
     'view-land': {
-      import: ['./javascripts/view-land.js', '@defra/interactive-map/css']
+      import: ['./javascripts/view-land-map.js', '@defra/interactive-map/css']
     }
   },
   experiments: {

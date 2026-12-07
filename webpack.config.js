@@ -1,7 +1,6 @@
 import { createRequire } from 'node:module'
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
-import webpack from 'webpack'
 import CopyPlugin from 'copy-webpack-plugin'
 import { CleanWebpackPlugin } from 'clean-webpack-plugin'
 import TerserPlugin from 'terser-webpack-plugin'
@@ -158,8 +157,6 @@ export default {
   },
   plugins: [
     new CleanWebpackPlugin(),
-    // The map library can use other map engines, we only use MapLibre
-    new webpack.IgnorePlugin({ resourceRegExp: /^(ol|proj4|@arcgis\/core)(\/|$)/ }),
     new WebpackAssetsManifest(),
     new CopyPlugin({
       patterns: [

@@ -1,10 +1,8 @@
 import InteractiveMap from '@defra/interactive-map'
-import maplibreProvider from '@defra/interactive-map/providers/maplibre'
 import { OS_MIN_ZOOM } from '../../constants/os-maps.js'
 
 // The instance is exported so it is used and later code, such as plugins or event handlers, can reach it
 const interactiveMap = new InteractiveMap('map', {
-  mapProvider: maplibreProvider(),
   behaviour: 'hybrid',
   mapLabel: 'Map of your land',
   minZoom: OS_MIN_ZOOM,

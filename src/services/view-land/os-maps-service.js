@@ -45,6 +45,10 @@ import { createLogger } from '../../utils/logger.js'
 
 const logger = createLogger()
 
+// The map asks for many tiles at once, so without this a missing key would log the same error for
+// every tile. Logging it once is enough to show the secret is not set
+let hasLoggedMissingKey = false
+
 /**
  * Fetches one map tile from the OS Maps API.
  *
@@ -62,7 +66,11 @@ const fetchOsTile = async ({ z, x, y }) => {
   const { apiKey } = config.get('osMapsConfig')
 
   if (!apiKey) {
-    logger.error('OS Maps API key is not set, so map tiles cannot be fetched')
+    if (!hasLoggedMissingKey) {
+      logger.error('OS Maps API key is not set, so map tiles cannot be fetched')
+      hasLoggedMissingKey = true
+    }
+
     return null
   }
 

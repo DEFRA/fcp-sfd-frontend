@@ -89,27 +89,44 @@ describe('OS Maps service', () => {
     })
 
     describe('when the API key is not set', () => {
-      beforeEach(() => {
+      let fetchOsTileWithoutKey
+
+      beforeEach(async () => {
+        // A fresh copy of the service, so the "already logged" flag from an earlier test is reset
+        vi.resetModules()
         mockConfigGet.mockImplementation(() => ({ apiKey: null }))
         global.fetch = vi.fn()
+
+        const service = await import('../../../../src/services/view-land/os-maps-service.js')
+        fetchOsTileWithoutKey = service.fetchOsTile
       })
 
       test('it does not call the OS Maps API', async () => {
-        await fetchOsTile({ z: 10, x: 500, y: 300 })
+        await fetchOsTileWithoutKey({ z: 10, x: 500, y: 300 })
 
         expect(global.fetch).not.toHaveBeenCalled()
       })
 
       test('it returns null', async () => {
-        const result = await fetchOsTile({ z: 10, x: 500, y: 300 })
+        const result = await fetchOsTileWithoutKey({ z: 10, x: 500, y: 300 })
 
         expect(result).toBeNull()
       })
 
       test('it logs that the key is not set', async () => {
-        await fetchOsTile({ z: 10, x: 500, y: 300 })
+        await fetchOsTileWithoutKey({ z: 10, x: 500, y: 300 })
 
         expect(mockLoggerError).toHaveBeenCalledWith('OS Maps API key is not set, so map tiles cannot be fetched')
+      })
+
+      describe('and several tiles are requested', () => {
+        test('it only logs that the key is not set once', async () => {
+          await fetchOsTileWithoutKey({ z: 10, x: 500, y: 300 })
+          await fetchOsTileWithoutKey({ z: 10, x: 501, y: 300 })
+          await fetchOsTileWithoutKey({ z: 10, x: 502, y: 300 })
+
+          expect(mockLoggerError).toHaveBeenCalledTimes(1)
+        })
       })
     })
 

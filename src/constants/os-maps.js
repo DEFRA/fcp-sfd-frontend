@@ -46,6 +46,13 @@ const MAP_START_CENTER = [-1.5, 52.8]
 // The box is slightly bigger than Great Britain so the coast and islands are not cut off
 const MAP_MAX_BOUNDS = [-9.5, 49.5, 3, 61.5]
 
+// How tall the map is on the page
+const MAP_CONTAINER_HEIGHT = '650px'
+
+// The colour shown behind the map before the tiles load. A pale off-white, close to the OS Outdoor
+// map's background, so the change is not jarring when the tiles appear
+const MAP_BACKGROUND_COLOR = '#f5f5f0'
+
 export {
   OS_MAPS_BASE_URL,
   OS_MAPS_LAYER,
@@ -53,6 +60,8 @@ export {
   MAP_STYLE_SPEC_VERSION,
   MAP_START_CENTER,
   MAP_MAX_BOUNDS,
+  MAP_CONTAINER_HEIGHT,
+  MAP_BACKGROUND_COLOR,
   OS_MIN_ZOOM,
   OS_MAX_ZOOM,
   OS_BASEMAP_PATH,

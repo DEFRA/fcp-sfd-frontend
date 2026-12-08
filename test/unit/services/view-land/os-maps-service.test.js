@@ -51,7 +51,7 @@ describe('OS Maps service', () => {
         )
       })
 
-      test('it gives up if OS takes too long to respond', async () => {
+      test('it sets a timeout on the request', async () => {
         global.fetch = vi.fn().mockResolvedValue({
           ok: true,
           arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(4))

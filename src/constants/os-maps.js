@@ -28,11 +28,20 @@ const OS_MAX_ZOOM = 20
 // MapLibre fills these in for every tile it needs, e.g. /view-land/os-tiles/9/254/166
 const OS_TILES_PATH = '/view-land/os-tiles/{z}/{x}/{y}'
 
+// How long we wait for OS to return a tile before giving up. The map asks for many tiles at once,
+// so a slow OS must not leave all those requests hanging
+const OS_TILE_TIMEOUT_MS = 5000
+
 // Where the map first opens, as [longitude, latitude]. This is roughly the middle of England, so the
 // map starts zoomed out on the whole of Great Britain.
 // This is a placeholder for now. Once we have the user's land data the map should open framed on
 // their land instead, and this would only be used when there is no land to show
 const MAP_START_CENTER = [-1.5, 52.8]
+
+// The edges the map cannot be moved past, as [west, south, east, north] in longitude and latitude.
+// OS Maps only has tiles for Great Britain, so past these edges the map would be blank.
+// The box is slightly bigger than Great Britain so the coast and islands are not cut off
+const MAP_MAX_BOUNDS = [-9.5, 49.5, 3, 61.5]
 
 export {
   OS_MAPS_BASE_URL,
@@ -40,7 +49,9 @@ export {
   OS_TILE_SIZE_PX,
   MAP_STYLE_SPEC_VERSION,
   MAP_START_CENTER,
+  MAP_MAX_BOUNDS,
   OS_MIN_ZOOM,
   OS_MAX_ZOOM,
-  OS_TILES_PATH
+  OS_TILES_PATH,
+  OS_TILE_TIMEOUT_MS
 }

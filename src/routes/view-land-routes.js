@@ -1,6 +1,6 @@
 import Boom from '@hapi/boom'
 
-import { OS_TILES_PATH } from '../constants/os-maps.js'
+import { OS_BASEMAP_PATH, OS_TILES_PATH } from '../constants/os-maps.js'
 import { buildOsBasemapStyle, fetchOsTile } from '../services/view-land/os-maps-service.js'
 import { osTileParamsSchema } from '../schemas/view-land/os-tile-params-schema.js'
 
@@ -21,7 +21,7 @@ const viewLand = {
 // The map style the browser loads. It points the map at our own tile route below
 const osBasemap = {
   method: 'GET',
-  path: '/view-land/os-basemap',
+  path: OS_BASEMAP_PATH,
   handler: (request, h) => {
     return h.response(buildOsBasemapStyle(request)).type('application/json')
   }

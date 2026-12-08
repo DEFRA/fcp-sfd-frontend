@@ -96,6 +96,9 @@ export default {
       },
       {
         test: /\.css$/,
+        // Only the interactive map's stylesheet. Any other .css file needs its own rule, so it
+        // can't be given this file name and overwrite the map's CSS
+        include: path.resolve(dirname, 'node_modules/@defra/interactive-map'),
         type: ruleTypeAssetResource,
         generator: {
           filename:

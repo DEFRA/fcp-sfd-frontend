@@ -24,6 +24,9 @@ const MAP_STYLE_SPEC_VERSION = 8
 const OS_MIN_ZOOM = 7
 const OS_MAX_ZOOM = 20
 
+// The map style the browser loads. It tells the map to get its tiles from OS_TILES_PATH
+const OS_BASEMAP_PATH = '/view-land/os-basemap'
+
 // z is the zoom level, x is how far across the grid the tile is and y is how far down.
 // MapLibre fills these in for every tile it needs, e.g. /view-land/os-tiles/9/254/166
 const OS_TILES_PATH = '/view-land/os-tiles/{z}/{x}/{y}'
@@ -52,6 +55,7 @@ export {
   MAP_MAX_BOUNDS,
   OS_MIN_ZOOM,
   OS_MAX_ZOOM,
+  OS_BASEMAP_PATH,
   OS_TILES_PATH,
   OS_TILE_TIMEOUT_MS
 }

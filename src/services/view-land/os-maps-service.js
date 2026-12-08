@@ -38,6 +38,7 @@ import {
   OS_MAX_ZOOM,
   OS_MIN_ZOOM,
   OS_TILE_SIZE_PX,
+  OS_TILE_TIMEOUT_MS,
   OS_TILES_PATH
 } from '../../constants/os-maps.js'
 import { createLogger } from '../../utils/logger.js'
@@ -54,17 +55,22 @@ const logger = createLogger()
  * @param {number} tile.z - Zoom level, from OS_MIN_ZOOM to OS_MAX_ZOOM
  * @param {number} tile.x - How far across the tile grid the tile is
  * @param {number} tile.y - How far down the tile grid the tile is
- * @returns {Promise<Buffer|null>} The tile as a PNG image, or null if OS returned an error or could
- * not be reached. The failure is logged, without the API key.
+ * @returns {Promise<Buffer|null>} The tile as a PNG image, or null if the API key is not set, OS
+ * returned an error, or OS could not be reached in time. The failure is logged, without the API key.
  */
 const fetchOsTile = async ({ z, x, y }) => {
   const { apiKey } = config.get('osMapsConfig')
+
+  if (!apiKey) {
+    logger.error('OS Maps API key is not set, so map tiles cannot be fetched')
+    return null
+  }
 
   // The key is added here, on the server, so it never reaches the browser
   const url = `${OS_MAPS_BASE_URL}/${OS_MAPS_LAYER}/${z}/${x}/${y}.png?key=${apiKey}`
 
   try {
-    const response = await fetch(url)
+    const response = await fetch(url, { signal: AbortSignal.timeout(OS_TILE_TIMEOUT_MS) })
 
     if (!response.ok) {
       logger.error(`OS Maps API tile request failed with status ${response.status}`)
@@ -76,7 +82,8 @@ const fetchOsTile = async ({ z, x, y }) => {
     // The bytes are kept exactly as OS sent them, because turning them into a string would corrupt the image
     return Buffer.from(await response.arrayBuffer())
   } catch (error) {
-    logger.error(error, 'Error connecting to OS Maps API')
+    // Only the error name is logged. The error can include the request URL, which contains the API key
+    logger.error(`Error connecting to OS Maps API: ${error.name}`)
     return null
   }
 }

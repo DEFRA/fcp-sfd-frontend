@@ -46,8 +46,22 @@ describe('OS Maps service', () => {
         await fetchOsTile({ z: 10, x: 500, y: 300 })
 
         expect(global.fetch).toHaveBeenCalledWith(
-          'https://api.os.uk/maps/raster/v1/zxy/Outdoor_3857/10/500/300.png?key=fake-api-key'
+          'https://api.os.uk/maps/raster/v1/zxy/Outdoor_3857/10/500/300.png?key=fake-api-key',
+          expect.any(Object)
         )
+      })
+
+      test('it gives up if OS takes too long to respond', async () => {
+        global.fetch = vi.fn().mockResolvedValue({
+          ok: true,
+          arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(4))
+        })
+
+        await fetchOsTile({ z: 10, x: 500, y: 300 })
+
+        const { signal } = global.fetch.mock.calls[0][1]
+
+        expect(signal).toBeInstanceOf(AbortSignal)
       })
 
       test('it returns the tile as a buffer', async () => {
@@ -59,6 +73,43 @@ describe('OS Maps service', () => {
         const result = await fetchOsTile({ z: 10, x: 500, y: 300 })
 
         expect(Buffer.isBuffer(result)).toBe(true)
+      })
+
+      test('it returns the bytes exactly as OS sent them', async () => {
+        const bytes = new Uint8Array([137, 80, 78, 71])
+        global.fetch = vi.fn().mockResolvedValue({
+          ok: true,
+          arrayBuffer: vi.fn().mockResolvedValue(bytes.buffer)
+        })
+
+        const result = await fetchOsTile({ z: 10, x: 500, y: 300 })
+
+        expect([...result]).toEqual([137, 80, 78, 71])
+      })
+    })
+
+    describe('when the API key is not set', () => {
+      beforeEach(() => {
+        mockConfigGet.mockImplementation(() => ({ apiKey: null }))
+        global.fetch = vi.fn()
+      })
+
+      test('it does not call the OS Maps API', async () => {
+        await fetchOsTile({ z: 10, x: 500, y: 300 })
+
+        expect(global.fetch).not.toHaveBeenCalled()
+      })
+
+      test('it returns null', async () => {
+        const result = await fetchOsTile({ z: 10, x: 500, y: 300 })
+
+        expect(result).toBeNull()
+      })
+
+      test('it logs that the key is not set', async () => {
+        await fetchOsTile({ z: 10, x: 500, y: 300 })
+
+        expect(mockLoggerError).toHaveBeenCalledWith('OS Maps API key is not set, so map tiles cannot be fetched')
       })
     })
 
@@ -88,6 +139,47 @@ describe('OS Maps service', () => {
 
         expect(result).toBeNull()
       })
+
+      test('it logs the error name', async () => {
+        global.fetch = vi.fn().mockRejectedValue(new TypeError('fetch failed'))
+
+        await fetchOsTile({ z: 10, x: 500, y: 300 })
+
+        expect(mockLoggerError).toHaveBeenCalledWith('Error connecting to OS Maps API: TypeError')
+      })
+
+      test('it does not log the API key even if the error contains the OS URL', async () => {
+        global.fetch = vi.fn().mockRejectedValue(
+          new Error('request to https://api.os.uk/maps/raster/v1/zxy/Outdoor_3857/10/500/300.png?key=fake-api-key failed')
+        )
+
+        await fetchOsTile({ z: 10, x: 500, y: 300 })
+
+        expect(JSON.stringify(mockLoggerError.mock.calls)).not.toContain('fake-api-key')
+      })
+    })
+
+    describe('when OS takes too long to respond', () => {
+      test('it returns null', async () => {
+        global.fetch = vi.fn().mockRejectedValue(new DOMException('The operation timed out', 'TimeoutError'))
+
+        const result = await fetchOsTile({ z: 10, x: 500, y: 300 })
+
+        expect(result).toBeNull()
+      })
+    })
+
+    describe('when reading the tile from the OS response fails', () => {
+      test('it returns null', async () => {
+        global.fetch = vi.fn().mockResolvedValue({
+          ok: true,
+          arrayBuffer: vi.fn().mockRejectedValue(new Error('Stream error'))
+        })
+
+        const result = await fetchOsTile({ z: 10, x: 500, y: 300 })
+
+        expect(result).toBeNull()
+      })
     })
   })
 
@@ -98,6 +190,22 @@ describe('OS Maps service', () => {
         const request = {
           server: { info: { protocol: 'http' } },
           info: { host: 'fcp-sfd-frontend.prod.cdp-int.defra.cloud' }
+        }
+
+        const result = buildOsBasemapStyle(request)
+
+        expect(result.sources['os-raster'].tiles).toEqual([
+          'https://farm-and-land.service.defra.gov.uk/view-land/os-tiles/{z}/{x}/{y}'
+        ])
+      })
+    })
+
+    describe('when the public URL of the service ends with several slashes', () => {
+      test('it removes all of the trailing slashes', () => {
+        mockConfigGet.mockImplementation((key) => key === 'server.baseUrl' ? 'https://farm-and-land.service.defra.gov.uk///' : '')
+        const request = {
+          server: { info: { protocol: 'http' } },
+          info: { host: 'localhost:3000' }
         }
 
         const result = buildOsBasemapStyle(request)

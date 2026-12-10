@@ -1,6 +1,9 @@
 // Test framework dependencies
 import { describe, test, expect, beforeEach } from 'vitest'
 
+// Test helpers
+import { constants } from '@defra/fcp-sfd-frontend-engine'
+
 // Thing under test
 import { personalEmailChangePresenter } from '../../../../src/presenters/personal/personal-email-change-presenter.js'
 
@@ -28,7 +31,8 @@ describe('personalEmailChangePresenter', () => {
         pageTitle: 'What is your personal email address?',
         metaDescription: 'Update the email address for your personal account.',
         userName: 'Alfred Waldron',
-        personalEmail: 'test@test.com'
+        personalEmail: 'test@test.com',
+        showEmailAlreadyRegisteredHelp: false
       })
     })
   })
@@ -70,6 +74,28 @@ describe('personalEmailChangePresenter', () => {
 
         expect(result.personalEmail).toEqual('even-newer-email@test.com')
       })
+    })
+  })
+
+  describe('the "showEmailAlreadyRegisteredHelp" property', () => {
+    test('it is true when the email is already registered', () => {
+      const errors = {
+        personalEmail: {
+          text: constants.errorMessages.PERSONAL_EMAIL_ALREADY_REGISTERED
+        }
+      }
+
+      const result = personalEmailChangePresenter(data, payload, errors)
+
+      expect(result.showEmailAlreadyRegisteredHelp).toBe(true)
+    })
+
+    test('it is false when the email has a different error', () => {
+      const errors = { personalEmail: { text: 'Enter an email address' } }
+
+      const result = personalEmailChangePresenter(data, payload, errors)
+
+      expect(result.showEmailAlreadyRegisteredHelp).toBe(false)
     })
   })
 })

@@ -33,7 +33,7 @@ const postPersonalFixList = {
     const { yar, auth, payload } = request
 
     const sessionData = yar.get('personalDetailsValidation')
-    const errors = validatePersonalFixService(payload, sessionData.orderedSectionsToFix)
+    const errors = await validatePersonalFixService(payload, sessionData.orderedSectionsToFix, auth.credentials)
 
     if (errors) {
       const personalDetails = await fetchPersonalFixService(auth.credentials, sessionData)

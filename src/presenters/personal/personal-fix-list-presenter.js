@@ -7,6 +7,7 @@ import { presenters, constants } from '@defra/fcp-sfd-frontend-engine'
 
 const personalFixListPresenter = (data, payload, errors = null) => {
   const { day, month, year } = formatDateOfBirth(data, payload)
+  const showEmailAlreadyRegisteredHelp = errors?.personalEmail?.text === constants.errorMessages.PERSONAL_EMAIL_ALREADY_REGISTERED
 
   return {
     userName: data.userName ?? null,
@@ -24,7 +25,8 @@ const personalFixListPresenter = (data, payload, errors = null) => {
     personalMobile: presenters.formatNumber(payload?.personalMobile, data.changePersonalPhoneNumbers?.personalMobile, data.mobile),
     personalEmail: payload?.personalEmail ?? data.changePersonalEmail?.personalEmail ?? data.email,
     address: formatAddress(payload, data.changePersonalAddress),
-    errors: orderErrors(errors, data.orderedSectionsToFix)
+    errors: orderErrors(errors, data.orderedSectionsToFix),
+    showEmailAlreadyRegisteredHelp
   }
 }
 

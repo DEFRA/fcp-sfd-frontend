@@ -109,12 +109,12 @@ describe('personal fix list routes', () => {
     test('it validates the payload against the sections being fixed', async () => {
       await postPersonalFixList.handler(request, h)
 
-      expect(validatePersonalFixService).toHaveBeenCalledWith(request.payload, ['name', 'email'])
+      expect(validatePersonalFixService).toHaveBeenCalledWith(request.payload, ['name', 'email'], credentials)
     })
 
     describe('when validation passes', () => {
       beforeEach(() => {
-        validatePersonalFixService.mockReturnValue(null)
+        validatePersonalFixService.mockResolvedValue(null)
       })
 
       test('it stores the session data and redirects', async () => {
@@ -138,7 +138,7 @@ describe('personal fix list routes', () => {
           errors: { first: { text: 'Error from the presenter' } }
         }
 
-        validatePersonalFixService.mockReturnValue(errors)
+        validatePersonalFixService.mockResolvedValue(errors)
         fetchPersonalFixService.mockResolvedValue({ some: 'data' })
         personalFixListPresenter.mockReturnValue(pageData)
       })
@@ -167,6 +167,19 @@ describe('personal fix list routes', () => {
         await postPersonalFixList.handler(request, h)
 
         expect(services.setFixSessionData).not.toHaveBeenCalled()
+      })
+    })
+
+    describe('when validating the details fails', () => {
+      beforeEach(() => {
+        validatePersonalFixService.mockRejectedValue(new Error('Failed to check personal email address'))
+      })
+
+      test('it rejects without storing the session data or redirecting', async () => {
+        await expect(postPersonalFixList.handler(request, h)).rejects.toThrow('Failed to check personal email address')
+
+        expect(services.setFixSessionData).not.toHaveBeenCalled()
+        expect(h.redirect).not.toHaveBeenCalled()
       })
     })
   })

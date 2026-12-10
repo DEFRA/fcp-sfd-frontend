@@ -22,6 +22,10 @@ export default {
   entry: {
     application: {
       import: ['./javascripts/application.js', './stylesheets/application.scss']
+    },
+    // Loaded only on the view land page so the map library isn't sent to every page
+    'view-land': {
+      import: ['./javascripts/view-land-map.js', '@defra/interactive-map/css']
     }
   },
   experiments: {
@@ -89,6 +93,19 @@ export default {
             }
           }
         ]
+      },
+      {
+        test: /\.css$/,
+        // Only the interactive map's stylesheet. Any other .css file needs its own rule, so it
+        // can't be given this file name and overwrite the map's CSS
+        include: path.resolve(dirname, 'node_modules/@defra/interactive-map'),
+        type: ruleTypeAssetResource,
+        generator: {
+          filename:
+            NODE_ENV === 'production'
+              ? 'stylesheets/interactive-map.[contenthash:7].min.css'
+              : 'stylesheets/interactive-map.css'
+        }
       },
       {
         test: /\.(png|svg|jpe?g|gif)$/,

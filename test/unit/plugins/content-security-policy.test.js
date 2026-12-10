@@ -15,9 +15,10 @@ describe('contentSecurityPolicy', () => {
     expect(csp.options.fontSrc).toEqual(['self', 'data:'])
   })
 
-  test('should restrict the img src to self and Google Analytics', () => {
+  test('should restrict the img src to self, data images and Google Analytics', () => {
     expect(csp.options.imgSrc).toEqual([
       'self',
+      'data:',
       'https://*.googletagmanager.com',
       'https://*.google-analytics.com'
     ])
@@ -33,6 +34,10 @@ describe('contentSecurityPolicy', () => {
 
   test('should restrict the style src to self', () => {
     expect(csp.options.styleSrc).toEqual(['self'])
+  })
+
+  test('should restrict the worker src to self', () => {
+    expect(csp.options.workerSrc).toEqual(['self'])
   })
 
   test('should restrict the connect src to self and Google Analytics', () => {

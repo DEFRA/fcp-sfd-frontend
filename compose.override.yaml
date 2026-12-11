@@ -3,7 +3,7 @@ services:
   fcp-sfd-frontend:
     ports:
       - '3000:3000'
-      - '9002:9229'
+      - '127.0.0.1:9002:9229'
     networks:
       - fcp-sfd
     volumes:

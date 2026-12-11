@@ -120,6 +120,23 @@ Or to run the tests in watch mode:
 npm run docker:test:watch
 ```
 
+## Debugging
+
+To debug the application:
+
+```
+npm run docker:debug
+```
+
+This pauses the service on startup until a debugger attaches on `127.0.0.1:9002`. The Node inspector binds to localhost only (not network-exposed).
+
+**Node inspector security:** Host scripts (`server:watch`, `server:debug`) bind to `127.0.0.1`; Docker scripts (`server:watch:docker`, `server:debug:docker`) bind to `0.0.0.0` internally, but Docker Compose publishes the port on `127.0.0.1:9002` only.
+
+For remote debugging, use an SSH tunnel:
+```
+ssh -L 9002:127.0.0.1:9229 user@remote-host
+```
+
 ## Local engine development
 
 If you are working on [`fcp-sfd-frontend-engine`](https://github.com/DEFRA/fcp-sfd-frontend-engine) alongside this service, you can mount your local engine build directly into the container without changing `package.json`.

@@ -53,6 +53,12 @@ export const serverConfig = {
       format: String,
       default: path.resolve(dirname, '../..')
     },
+    baseUrl: {
+      doc: 'The public URL users reach the service on, with no trailing slash. Leave empty locally, where it is worked out from the request',
+      format: String,
+      default: '',
+      env: 'APP_BASE_URL'
+    },
     assetPath: {
       doc: 'Asset path',
       format: String,

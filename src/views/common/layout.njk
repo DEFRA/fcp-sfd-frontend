@@ -15,6 +15,7 @@
 
 {% block head %}
   <link href="{{ getAssetPath('stylesheets/application.scss') }}" rel="stylesheet">
+  {% block pageStyles %}{% endblock %}
 
   {% if analyticsEnabled %}
     {% include "google-tag-manager/head-content.njk" %}
@@ -121,4 +122,5 @@
 
 {% block bodyEnd %}
   <script type="module" nonce="{{ nonce }}" src="{{ getAssetPath('application.js') }}"></script>
+  {% block pageScripts %}{% endblock %}
 {% endblock %}

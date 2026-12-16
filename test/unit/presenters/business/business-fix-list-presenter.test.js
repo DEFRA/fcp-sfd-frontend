@@ -187,20 +187,17 @@ describe('businessFixListPresenter', () => {
 
     beforeEach(() => {
       errors = {
-        businessName: { message: 'Enter your business name' },
-        postcode: { message: 'Enter a postcode' },
-        businessEmail: { message: 'Enter an email address' }
+        businessEmail: { text: 'Enter an email address' },
+        postcode: { text: 'Enter a postcode' },
+        businessName: { text: 'Enter your business name' }
       }
     })
 
     test('it sorts errors by section and field order', () => {
       const result = businessFixListPresenter(data, payload, errors)
 
-      expect(result.errors).toEqual([
-        { field: 'businessName', message: 'Enter your business name' },
-        { field: 'postcode', message: 'Enter a postcode' },
-        { field: 'businessEmail', message: 'Enter an email address' }
-      ])
+      expect(Object.keys(result.errors)).toEqual(['businessName', 'postcode', 'businessEmail'])
+      expect(result.errors.businessName).toEqual({ text: 'Enter your business name' })
     })
   })
 

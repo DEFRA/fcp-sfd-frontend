@@ -67,3 +67,13 @@ Apply the Writing code and Refactoring sections in [SKILL.md](./SKILL.md).
 - `applyTo` globs match the files the conventions actually govern.
 - No rule contradicts another instruction file or `copilot-instructions.md`.
 - Changing a layer that has an instruction file means checking that instruction still holds.
+
+## 10. Auto test suite impact (views, routes, client or presenter changes only)
+
+Run `../test-suite-impact-check/SKILL.md`.
+
+- Changed or removed headings, link and button text, labels, summary list keys and messages are
+  checked against the `fcp-sfd-auto-test-suite` journeys.
+- Changed route paths, redirects and element IDs are checked against the suite's URL assertions
+  and selectors.
+- Matches are raised as findings, not silently skipped.

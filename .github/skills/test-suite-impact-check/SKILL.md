@@ -115,7 +115,7 @@ grep -rn --fixed-strings -i "<old value>" "$CACHE/features" "$CACHE/tests"
 - **Long text** (more than about five words): also grep a distinctive 3–5 word fragment of it,
   because the suite often asserts on part of a sentence.
 - **IDs, field names and other single-word or numeric values**: add `-w`, so `address1` doesn't
-  match `addressline1` and `12345678` doesn't match `123456789`.
+  match `addressline1` and `1234` doesn't match `12345`.
 - **Route paths**: grep with and without a trailing slash.
 - **For each hit**, read the lines around it to find the scenario name (in `.feature` files) or
   the step text (the `Given`/`When`/`Then` string in step files). Step files are shared across

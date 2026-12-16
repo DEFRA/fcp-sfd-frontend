@@ -83,6 +83,7 @@ Webpack bundles `src/client/` → `.public/`. Entry points: `src/client/javascri
 - **New route**: `src/routes/{domain}/{domain}-{field}-{change|check}-routes.js`, registered in `src/routes/routes.js`.
 - **New DAL query**: add generic GraphQL queries to `@defra/fcp-sfd-frontend-engine`, then import the engine export in the service and call `dalConnector.query(query, variables, { sessionId })`.
 - **Business selection/switching** (multiple enrolments): presenter adds link only when `enrolmentCount > 1`; route passes `auth.credentials.enrolmentCount`; template guards navigation with `{% if backLink %}`; auth plugin sets `forceReselection` for the route path to trigger Defra ID reselection.
+- **Deploying a branch to test**: run the **Publish Hot Fix** workflow (`publish-hotfix.yml`) on the branch. It isn't a real hotfix. Before running it, the latest commit message must start with `Hotfix: `, so the commit and its version tag on `main` aren't mistaken for a prod release.
 
 ## References
 

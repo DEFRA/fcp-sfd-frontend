@@ -103,6 +103,13 @@ https://eaflood.atlassian.net/browse/FLS2-<ticket>
 | Medium | Summary paragraph + structured `## Changes` bullets |
 | Large / architectural | Summary + Changes + Behaviour + Testing where applicable |
 
+## Step 4b: Check for auto test suite impact
+
+If the diff touches any of `src/views/**`, `src/routes/**`, `src/client/**`, `src/presenters/**`,
+load `.github/skills/test-suite-impact-check/SKILL.md` and run it. If it reports `AT RISK`, show
+its report as a separate block after the generated PR content in Step 5. Don't put it in the PR
+description, and don't block PR creation on it; just make sure the user sees it before confirming.
+
 ## Step 5: Confirm before writing to the remote
 
 Before touching origin or opening a PR, **stop and show the user** the generated branch name, commit message, PR title, and PR description body. Ask for explicit confirmation to proceed. Do not run the push or `gh pr create` until the user approves.

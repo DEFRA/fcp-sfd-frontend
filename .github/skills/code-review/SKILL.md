@@ -29,11 +29,14 @@ Read surrounding code for context, but do not raise findings against unchanged l
 - Load `.github/skills/standards/SKILL.md` before reviewing
 - Load `.github/skills/standards/review-checklist.md` before reviewing
 - If changed files include `*.test.js`, load `.github/skills/testing/SKILL.md` and apply section 2 (Tests and coverage) in `.github/skills/standards/review-checklist.md` in full
+- If changed files include any of `src/views/**`, `src/routes/**`, `src/client/**`, `src/presenters/**`, load `.github/skills/test-suite-impact-check/SKILL.md` and run it (see Review categories for how to report it)
 - The code meets our standards
 
 ## Review categories
 
 Work through each category in order using [Standards review checklist](../standards/review-checklist.md). Skip categories that do not apply to the change.
+
+Treat any `AT RISK` result from `test-suite-impact-check` as its own category, **Auto test suite impact**, severity **Recommended**: raise one finding per at-risk frontend change, in this skill's output format. The usual fix is a matching change in `fcp-sfd-auto-test-suite`, so say that rather than asking the author to revert.
 
 ## Severity levels
 

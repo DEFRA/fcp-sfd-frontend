@@ -152,9 +152,7 @@ describe('business fix list routes', () => {
             ]
           }
 
-          errors = [
-            { field: 'businessName', message: 'Enter your business name' }
-          ]
+          errors = { businessName: { text: 'Enter your business name' } }
 
           services.validateFixDetails.mockReturnValue({ error: validationError })
           utils.formatValidationErrors.mockReturnValue(errors)
